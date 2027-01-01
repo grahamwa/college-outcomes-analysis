@@ -61,10 +61,6 @@ We tested both on colleges held out from training and checked them with 5-fold c
 ## Team
 This was a team project for SYS 2201 at the University of Virginia, Fall 2026.
 
-- **Graham Fox:** research questions and machine learning configurations
-- **Ryan Reid:** data cleaning, visualizations, and machine learning models
-- **Brendan Pope:** write-ups and code support
-- **Austin Clayton:** machine learning configurations and notebook cleanup
-- **Matthew Kamon:** notebook cleanup and executive summary
+- **Graham Fox, Ryan Reid, Brendan Pope, Austin Clayton, Matthew Kamon:**
 
-We used Claude and Gemini to help choose variables and learn code syntax. Claude also helped write this README.
+We used Claude and Gemini to help choose variables and learn code syntax.
