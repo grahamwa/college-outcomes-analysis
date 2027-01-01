@@ -1,66 +1,39 @@
-# What college characteristics predict graduation rates and earnings?
+### College Outcomes Analysis
 
-An analysis of 1,509 U.S. four-year colleges using Python, regression, and random forests.
+This is our final project for SYS 2201 at UVA (Fall 2026). We wanted to know whether you can predict how a college's students do, in terms of graduation rates and earnings, from basic facts about the school like cost, size, and admission rate.
 
-**Main finding:** Private nonprofit colleges cost more than twice as much as public ones on average (about $55,000 vs. $26,000 a year), yet their former students earn nearly the same 10 years after enrolling (about $59,600 vs. $59,300). The share of lower-income students, cost, and location told us more about outcomes than whether a college is public or private.
+What surprised us most was how little public vs. private mattered. Private nonprofit colleges cost about $55,000 a year on average and public ones about $26,000, but median earnings 10 years after enrolling were almost the same ($59,600 and $59,300). The share of students on Pell Grants, the cost, and the state a school is in all told us more.
 
 ![Model results](model_results.png)
 
-## Questions
-1. How are graduation rates and student debt distributed, and how do they relate to cost, admission rate, and size?
-2. Do outcomes differ between public and private nonprofit colleges?
-3. Can a college's characteristics predict median earnings 10 years after enrollment?
-4. Can they predict whether its graduation rate is high or low?
+### Data
 
-## Data
-The data is the U.S. Department of Education's [College Scorecard](https://collegescorecard.ed.gov/data/) institution file. We narrowed 6,272 institutions and 3,379 variables to 1,509 open, mainly bachelor's-granting public and private nonprofit colleges with complete data.
+We used the College Scorecard institution file from the U.S. Department of Education. It starts with 6,272 schools and 3,379 columns. We kept public and private nonprofit schools that are open, mostly grant bachelor's degrees, and had no missing values in the columns we needed. That left 1,509 schools.
 
 ![Correlation heatmap](correlation_heatmap.png)
 
-## How the models work
+### Predicting earnings
 
-**Linear regression (predicting earnings).** The model gives each characteristic a weight and adds them up to estimate a college's median earnings. R² is the share of the variation in earnings it explains, where 1.0 would be perfect. Our best version used ridge regression, which shrinks the weights so that adding many state variables doesn't cause overfitting.
+For earnings we used linear regression, which gives each variable a weight and adds them up to get a prediction. Our first version only used admission rate, enrollment, and public/private, and it explained about 31% of the variation in earnings on the test set. Adding cost, Pell Grant share, and open admission got it to 51%. We also tried taking the log of cost and adding an interaction term, but that did slightly worse (48%).
 
-**Random forest (classifying graduation rates).** The model builds many decision trees, each on a random sample of the data, and combines their votes. We used it to label each college as above or below the median graduation rate.
+The best version added the state each school is in and reached 59%. Since that adds around 50 new variables, we switched to ridge regression, which keeps the weights small so the model doesn't overfit.
 
-We tested both on colleges held out from training and checked them with 5-fold cross-validation (CV).
+### Predicting graduation rates
 
-## Results
+For graduation rates we used a random forest to sort schools into above or below the median. A random forest builds a lot of decision trees on random samples of the data and has them vote.
 
-| Earnings model | Test R² | CV R² |
-|---|---|---|
-| 1. Admission rate, size, public/private | 0.31 | 0.29 |
-| 2. Adds cost, Pell Grant share, open admission | 0.51 | 0.52 |
-| 3. Uses log of cost, adds an interaction term | 0.48 | 0.50 |
-| **4. Ridge regression with state** | **0.59** | **0.57** |
+With the same three starting variables it got 70% accuracy on the test set. Adding cost and Pell Grant share brought it to 79%, and Pell Grant share turned out to be the most important variable. Deeper trees got 81% on the test set but dropped from 80% to 79% in cross-validation, so we don't think they were really better.
 
-| Graduation rate model | Test accuracy | CV accuracy |
-|---|---|---|
-| 1. Admission rate, size, public/private | 70% | 74% |
-| **2. Adds cost and Pell Grant share** | **79%** | **80%** |
-| 3. More trees (300) | 80% | 80% |
-| 4. Deeper trees | 81% | 79% |
+### Limitations
 
-- **Better information helped more than extra complexity.** Adding cost, Pell Grant share, and state produced the real gains.
-- **The simpler random forest is the better choice.** Deeper trees scored slightly higher on the test set but not in cross-validation.
-- **Pell Grant share mattered most for graduation rates,** with about 44% of feature importance. Cost was next, at about 30%.
+This is observational data, so none of it shows that a college caused its students' outcomes. Our best earnings model still misses about 41% of the variation, probably in part because we didn't include what students major in. Cost is the average cost of attendance, not what people pay after grants. Dropping schools with missing data also means small schools are underrepresented. Finally, we calculated the median graduation rate before splitting the data, which leaks a little information into the test set.
 
-## Limitations
-- These are patterns across colleges. They don't show that a college caused its outcomes, and they don't predict results for individual students.
-- The best earnings model leaves about 41% of the variation unexplained. Field of study, which we didn't include, is a likely reason.
-- Cost is the average cost of attendance, not what students pay after grants.
-- Dropping colleges with missing data underrepresents small ones.
-- We set the high/low graduation cutoff using all the data before splitting it, which leaks a little information into the test.
+### Running it
 
-## Run it
-1. Download the institution-level file from [College Scorecard](https://collegescorecard.ed.gov/data/) and name it `Most-Recent-Cohorts-Institution.csv`.
-2. Put it in the same folder as `college_outcomes_analysis.ipynb`.
-3. Install the packages: `pip install pandas numpy seaborn matplotlib scikit-learn`
-4. Run the notebook from top to bottom. Results may differ slightly with a newer data file.
+Download the institution-level file from https://collegescorecard.ed.gov/data/ and save it as `Most-Recent-Cohorts-Institution.csv` in the same folder as the notebook. You'll need pandas, numpy, seaborn, matplotlib, and scikit-learn. Then run `college_outcomes_analysis.ipynb` from top to bottom. A newer version of the data may give slightly different numbers.
 
-## Team
-This was a team project for SYS 2201 at the University of Virginia, Fall 2026.
+### Team
 
-- **Graham Fox, Ryan Reid, Brendan Pope, Austin Clayton, Matthew Kamon:**
+Graham Fox, Ryan Reid, Brendan Pope, Austin Clayton, Matthew Kamon
 
 We used Claude and Gemini to help choose variables and learn code syntax.
