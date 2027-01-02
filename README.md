@@ -30,8 +30,7 @@ This is observational data, so none of it shows that a college caused its studen
 
 ### Running it
 
-Download the institution-level file from https://collegescorecard.ed.gov/data/ and save it as `Most-Recent-Cohorts-Institution.csv` in the same folder as the notebook. You'll need pandas, numpy, seaborn, matplotlib, and scikit-learn. Then run `college_outcomes_analysis.ipynb` from top to bottom. A newer version of the data may give slightly different numbers.
-
+Download the institution-level file from https://collegescorecard.ed.gov/data/ and save it as `Most-Recent-Cohorts-Institution.csv` in the same folder as the notebook.
 ### Team
 
 Graham Fox, Ryan Reid, Brendan Pope, Austin Clayton, Matthew Kamon
